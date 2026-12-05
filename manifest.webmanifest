@@ -6,17 +6,17 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#021b39",
+  "background_color": "#fffaf9",
+  "theme_color": "#7e1613",
   "icons": [
     {
-      "src": "./apple-touch-icon.png?v=66",
+      "src": "./apple-touch-icon.png?v=68",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./app-icon-512.png?v=66",
+      "src": "./app-icon-512.png?v=68",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
