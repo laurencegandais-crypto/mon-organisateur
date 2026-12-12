@@ -6,3 +6,16 @@ vm.runInContext(html.split('\n').find(line=>line.startsWith('    function openTa
 assert.deepEqual(node('.mobile-nav').children.filter(n=>n.dataset.mobileTab!=='shopping').map(n=>n.dataset.mobileTab),['agenda','journal','meals','purchases','todos','notes']);c.openTab('journal');assert.equal(c.journalDate,'2026-11-19');assert.equal(node('#activeSectionLabel').textContent,'Quotidien');vm.runInContext("setCuisineView('reserves')",c);assert.equal(node('#reservePage').hidden,false);assert.equal(node('#panelShopping .capture-grid').hidden,true);assert.equal(document.body.dataset.activeTab,'shopping');assert.equal(c.reserveRenders,1);vm.runInContext("setCuisineView('shopping')",c);assert.equal(node('#reservePage').hidden,true);assert.equal(node('#panelShopping .capture-grid').hidden,false);vm.runInContext("setCuisineView('meals')",c);assert.equal(node('#activeSectionLabel').textContent,'Cuisine');c.openTab('todos');assert.equal(node('#activeSectionLabel').textContent,'To do');
 const w={Date,mealDateStrip:{innerHTML:''},mealStripFirst:0,mealStripLast:0,agendaMobileIndex:key=>Math.round((new Date(key+'T12:00:00')-new Date('2026-11-19T12:00:00'))/86400000),dateKey:(y,m,d)=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-'),mealStripButton:i=>'<button>'+i+'</button>'};vm.createContext(w);vm.runInContext(slice('    function ensureMealStripDate(key)','    function mealStripDate(index)'),w);w.ensureMealStripDate('2027-01-01');assert.equal(w.mealStripLast-w.mealStripFirst,6);assert.equal((w.mealDateStrip.innerHTML.match(/<button>/g)||[]).length,7);assert.equal(new Date(new Date('2026-11-19T12:00:00').getTime()+w.mealStripFirst*86400000).getDay(),1);
 const r={document:{querySelector:node},extras:{reserves:[{id:'r1',text:'Petits pois',quantity:500,unit:'g',location:'Congélateur'}]},normalizeShoppingUnit:x=>x,Intl,Number,String,escapeHtml:String,niceDate:x=>x,compactDeleteIcon:'trash'};vm.createContext(r);vm.runInContext(slice('    function reserveQuantityLabel(item)','    function resetReserveForm()'),r);r.renderReserves();const rendered=node('#reserveGroups').innerHTML;assert(rendered.includes('500 g'));assert(rendered.includes('reserve-product-button'));assert.equal((rendered.match(/data-reserve-edit=/g)||[]).length,1);assert.equal((rendered.match(/data-reserve-delete=/g)||[]).length,1);console.log('OK : ordre, Quotidien, Cuisine et contexte du +, sept dates du lundi au dimanche, réserves cliquables avec quantité et corbeille.');
+
+const reserveForm=node('#reserveForm'),reserveQuantity=node('#reserveQuantity');
+reserveForm.hidden=true;
+const presented=[];
+reserveQuantity.focus=()=>{assert.equal(reserveForm.hidden,false);presented.push('focus')};
+reserveQuantity.scrollIntoView=options=>presented.push(options.block);
+vm.runInContext(slice("    let editingReserveId='';",'    installReserveSection();'),r);
+r.openReserveForm(r.extras.reserves[0]);
+assert.equal(reserveQuantity.value,500);
+assert.equal(node('#reserveFormTitle').textContent,'Modifier le produit');
+assert.deepEqual(presented,['focus','center']);
+assert.equal(vm.runInContext('editingReserveId',r),'r1');
+console.log('OK : le champ Quantité de la réserve existante est ouvert, prérempli et amené à l’écran.');
